@@ -60,7 +60,7 @@ const bitableStub = {
 };
 
 // ---- 桩：plaza.js（停写开关语义一致：append 不外发）----
-const plazaStub = { append: () => {}, PLAZA_ENABLED: false };
+const plazaStub = { append: () => {} };
 
 const stubs = {
   [path.join(ROOT, 'src/feishu/bot.js')]: botStub,

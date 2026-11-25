@@ -2,7 +2,7 @@
 
 版本隔离单位：一次 `npm run push`（= 一次 git 提交 + 一次部署）。v1~v42 于 2026-09-04 按提交历史回溯编号，此后每次 push 在文末追加新版本（规则见顶层 [AGENTS.md](../../AGENTS.md)）。
 
-当前最新：**v98**（2026-11-22，随本提交落地，安全审计 P2 收口——discover.js BITABLE_APP_TOKEN 环境变量化 fail-closed（字面量兜底清除+resolveAppToken 纯函数+缺失非零退出）+src/config.js plaza 块字面量双清（appToken/tableId 纯 env）+新桩 stub-test-discover-env 8 断言接链，npm test 八套→十套全绿）。上一版 v97（2026-11-21，8fbf193，工单播报池/机制池多群共享——梯队培训群与机械组群共享「机械组」别：GROUP_ROUTES 同组别多路由+collectMultiNoticeTargets 全量遍历修复，9 套 152 断言全绿）。上一版 v96（2026-11-16，356459a，工单附图上卡——审批实例附图转 image_key 上卡，15 断言）。上一版 v95（2026-11-05，全量审查收口——by-group 回传 unconfirmedHours 真相源+push.js PM2 常量化，8 套全绿）。上一版 v94（2026-11-03，对账卡死 48.8h 事故修复批——出站 fetch 无界清零 + 定时任务看门狗闸门，新增 stub-test-task-gate 6 断言，全量 8 套全绿；v93 sanitize 同批补落地现网）。
+当前最新：**v99**（2026-11-25，随本提交落地，动态广场审查卫生批——stub-test-revoke 死字段 PLAZA_ENABLED 清除，十套全绿）。上一版 v98（2026-11-22，随本提交落地，安全审计 P2 收口——discover.js BITABLE_APP_TOKEN 环境变量化 fail-closed（字面量兜底清除+resolveAppToken 纯函数+缺失非零退出）+src/config.js plaza 块字面量双清（appToken/tableId 纯 env）+新桩 stub-test-discover-env 8 断言接链，npm test 八套→十套全绿）。上一版 v97（2026-11-21，8fbf193，工单播报池/机制池多群共享——梯队培训群与机械组群共享「机械组」别：GROUP_ROUTES 同组别多路由+collectMultiNoticeTargets 全量遍历修复，9 套 152 断言全绿）。上一版 v96（2026-11-16，356459a，工单附图上卡——审批实例附图转 image_key 上卡，15 断言）。上一版 v95（2026-11-05，全量审查收口——by-group 回传 unconfirmedHours 真相源+push.js PM2 常量化，8 套全绿）。上一版 v94（2026-11-03，对账卡死 48.8h 事故修复批——出站 fetch 无界清零 + 定时任务看门狗闸门，新增 stub-test-task-gate 6 断言，全量 8 套全绿；v93 sanitize 同批补落地现网）。
 上一版：**v92**（2026-10-15，DDL 播报「已指派待确认」分桶联动批，随本提交落地）。
 上一版：**v91**（锚 61512b1，HEAD；v154 审查批校正头部指针滞后——该高频复发项第 4 次）。上上版 v90（2026-10-10，quietHours 积压身份键唯一化批——git 先行入库，部署待小电脑上线补跑）。上一版 v89（2026-10-07，NAS_*→DEPLOY_* 连接键改名批）。上一版 v88（2026-09-27，`502ad50`，已上线——09-27 22:17 部署批，含 v87；ensure-ticket-fields 已于部署前执行）。上一版 v87（第二轮对抗审查修复批）。上一版 v86（组别系数注释）。上一版 v85（全量审查批，`d722e26`）。上一版 v83（workload 单级 groups，`45a35d2`）。上一版 v82（workload-by-person 按人端点，`6e3f348`）。）
 
@@ -683,3 +683,10 @@
 - **src/config.js plaza 块**：PLAZA_BITABLE_APP_TOKEN / PLAZA_BITABLE_TABLE_ID 字面量兜底双清（同族资源 ID 隐患）——纯 env 读取空串兜底；PLAZA_ENABLED 默认关零行为变化，启用而未配键时 fail-closed。
 - **测试**：新增 stub-test-discover-env.js 8 断言（fetch 桩验 env 值进请求 URL 走查 + 子进程置空 env 验非零退出与错误文案）接进 npm test 链（八套→十套）；全套 10 套 159 断言全绿。
 - **文档**：.env.example BITABLE_APP_TOKEN 注释增强（=机器人项目看板 base 的 app_token，资源标识符非密钥，现网值见项目 AGENTS.md）；README 测试节补 approval-images（v96 漏登记）与 discover-env 两行、口径改「十套全跑」。
+
+## v99 · 2026-11-25 · 随本提交落地 · chore
+
+**动态广场审查卫生批（曼波令「都修理」）——stub-test-revoke plazaStub 死字段清除**
+
+- scripts/stub-test-revoke.js:63 plazaStub 死字段 `PLAZA_ENABLED: false` 删除（无任何消费方读取，易误导为开关本体；开关语义本体在 src/services/plaza.js）
+- npm test 十套全绿（含 test:revoke）；停写行为零变化
