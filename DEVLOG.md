@@ -2,7 +2,7 @@
 
 版本隔离单位：一次 `npm run push`（= 一次 git 提交 + 一次部署）。v1~v42 于 2026-09-04 按提交历史回溯编号，此后每次 push 在文末追加新版本（规则见顶层 [AGENTS.md](../../AGENTS.md)）。
 
-当前最新：**v99**（2026-11-25，随本提交落地，动态广场审查卫生批——stub-test-revoke 死字段 PLAZA_ENABLED 清除，十套全绿）。上一版 v98（2026-11-22，随本提交落地，安全审计 P2 收口——discover.js BITABLE_APP_TOKEN 环境变量化 fail-closed（字面量兜底清除+resolveAppToken 纯函数+缺失非零退出）+src/config.js plaza 块字面量双清（appToken/tableId 纯 env）+新桩 stub-test-discover-env 8 断言接链，npm test 八套→十套全绿）。上一版 v97（2026-11-21，8fbf193，工单播报池/机制池多群共享——梯队培训群与机械组群共享「机械组」别：GROUP_ROUTES 同组别多路由+collectMultiNoticeTargets 全量遍历修复，9 套 152 断言全绿）。上一版 v96（2026-11-16，356459a，工单附图上卡——审批实例附图转 image_key 上卡，15 断言）。上一版 v95（2026-11-05，全量审查收口——by-group 回传 unconfirmedHours 真相源+push.js PM2 常量化，8 套全绿）。上一版 v94（2026-11-03，对账卡死 48.8h 事故修复批——出站 fetch 无界清零 + 定时任务看门狗闸门，新增 stub-test-task-gate 6 断言，全量 8 套全绿；v93 sanitize 同批补落地现网）。
+当前最新：**v100**（2026-12-17，9c7640e，硬件/电控拆群——硬件组独立 hwcontributers 字段+部门名归一化，十一套全绿）。上一版 v99（2026-11-25，动态广场审查卫生批——stub-test-revoke 死字段 PLAZA_ENABLED 清除，十套全绿）。上一版 v98（2026-11-22，随本提交落地，安全审计 P2 收口——discover.js BITABLE_APP_TOKEN 环境变量化 fail-closed（字面量兜底清除+resolveAppToken 纯函数+缺失非零退出）+src/config.js plaza 块字面量双清（appToken/tableId 纯 env）+新桩 stub-test-discover-env 8 断言接链，npm test 八套→十套全绿）。上一版 v97（2026-11-21，8fbf193，工单播报池/机制池多群共享——梯队培训群与机械组群共享「机械组」别：GROUP_ROUTES 同组别多路由+collectMultiNoticeTargets 全量遍历修复，9 套 152 断言全绿）。上一版 v96（2026-11-16，356459a，工单附图上卡——审批实例附图转 image_key 上卡，15 断言）。上一版 v95（2026-11-05，全量审查收口——by-group 回传 unconfirmedHours 真相源+push.js PM2 常量化，8 套全绿）。上一版 v94（2026-11-03，对账卡死 48.8h 事故修复批——出站 fetch 无界清零 + 定时任务看门狗闸门，新增 stub-test-task-gate 6 断言，全量 8 套全绿；v93 sanitize 同批补落地现网）。
 上一版：**v92**（2026-10-15，DDL 播报「已指派待确认」分桶联动批，随本提交落地）。
 上一版：**v91**（锚 61512b1；v154 审查批校正头部指针滞后——该高频复发项第 4 次）。上上版 v90（2026-10-10，quietHours 积压身份键唯一化批——git 先行入库，部署待小电脑上线补跑）。上一版 v89（2026-10-07，NAS_*→DEPLOY_* 连接键改名批）。上一版 v88（2026-09-27，`502ad50`，已上线——09-27 22:17 部署批，含 v87；ensure-ticket-fields 已于部署前执行）。上一版 v87（第二轮对抗审查修复批）。上一版 v86（组别系数注释）。上一版 v85（全量审查批，`d722e26`）。上一版 v83（workload 单级 groups，`45a35d2`）。上一版 v82（workload-by-person 按人端点，`6e3f348`）。）
 
@@ -690,3 +690,14 @@
 
 - scripts/stub-test-revoke.js:63 plazaStub 死字段 `PLAZA_ENABLED: false` 删除（无任何消费方读取，易误导为开关本体；开关语义本体在 src/services/plaza.js）
 - npm test 十套全绿（含 test:revoke）；停写行为零变化
+
+## v100 · 2026-12-17 · 9c7640e · feat
+
+**硬件/电控拆群——硬件组独立 hwcontributers 字段 + 部门名归一化（曼波拆群需求，新硬件群 b4dedac4/oc_839e56e3）**
+
+- 背景：硬件组与电控组分群（新硬件群 webhook b4dedac4…/chat_id oc_839e56e3…，曼波 2026-12-17 给）。原「电控/硬件 → dkyjcontributers」同字段映射拆开：硬件组写独立字段 hwcontributers（项目看板需同步建该人员字段），电控组保持 dkyjcontributers；工单播报路由（GROUP_ROUTES 硬件组=新群）与接单/搬运写看板人员字段随映射自然分流。
+- src/utils/personFields.js：GROUP_TO_PERSON_FIELD 硬件组 → hwcontributers；新增 normalizeGroupName（关键字归一化：「硬件梯队」「硬件组」等效命中，GROUP_NAME_KEYWORDS 数组导出）——通讯录部门名不规范（实测「硬件梯队」）与「面向组别」兜底值全过归一化；buildPersonFieldsByGroups 对未归一化输入兜底再归一一次。
+- src/services/syncService.js：折叠回带字段清单 +hwcontributers（跨组多补充负责人折叠时硬件字段不丢，2026-09-13 merge 修复的延伸）。
+- 新桩 scripts/stub-test-person-fields.js 21 断言（归一化矩阵/拆字段映射/兜底链/未识别归 owner/merge 回带含 hwcontributers），npm test 十套→十一套全绿。
+- 生产 .env：GROUP_ROUTES 硬件组路由 → oc_839e56e386e8ab6c67338f5738dcbf5d|hook/b4dedac4-01c4-41f9-8d30-0567d5a1fe4b（电控组路由不变=老 dkyj 群）；.env.bak-20261217-dkyj-split 备份留存项目外 gitignore（.gitignore 本版加 .env.bak* 规则——此前的 .env.bak 曾误入一次本地提交，GitHub Push Protection 拦截后已 amend 抹除，密钥未上远端）。
+- 部署：2026-12-17 20:0x npm run push 上线，pm2 ticket-bot online，health 200。
