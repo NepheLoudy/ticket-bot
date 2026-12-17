@@ -8,7 +8,7 @@ const { resolvePersonGroups, buildPersonFieldsByGroups, mergePersonFields } = re
  * - category 有值时触发
  * - name 字段值作为父项目名称，在项目看板中查找匹配记录作为 parentId
  * - 人员字段一律来自「补充负责人」全员（2026-09-13 口径：指定负责人公示时即写入补充负责人，
- *   专项搬运废止；机械→owner，电控/硬件→dkyjcontributers，视觉→sjcontributers，宣运→xycontributers）
+ *   专项搬运废止；机械→owner，电控→dkyjcontributers，硬件→hwcontributers，视觉→sjcontributers，宣运→xycontributers）
  */
 
 // ============================================================
@@ -328,7 +328,7 @@ async function syncRecord(sourceRecord) {
     }
 
     // 人员字段合并已有（update 只提交携带字段，但同字段多人须保留先前写入的人）
-    const personFieldNames = ['owner', 'dkyjcontributers', 'sjcontributers', 'xycontributers'];
+    const personFieldNames = ['owner', 'dkyjcontributers', 'hwcontributers', 'sjcontributers', 'xycontributers'];
     const personPatch = {};
     for (const fname of personFieldNames) {
       if (targetFields[fname]) {

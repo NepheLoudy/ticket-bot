@@ -1376,7 +1376,7 @@ async function handleAcceptOrderLocked(chatId, userId, userName, message, explic
       console.warn(`[接单确认] 看板状态更新失败（不阻断接单）: ${statusErr.message}`);
     }
 
-    // 3.5 按接单人所属组别写入看板人员字段（机械→owner，电控/硬件→dkyjcontributers，
+    // 3.5 按接单人所属组别写入看板人员字段（机械→owner，电控→dkyjcontributers，硬件→hwcontributers，
     //     视觉→sjcontributers，宣运→xycontributers；组别解析：USER_GROUPS → 通讯录 → 工单面向组别兜底）
     //     与看板已有人员合并（同字段多人并存），不清空其它组别
     try {

@@ -3,17 +3,41 @@ const { requestAPI } = require('../feishu/client');
 
 // ============================================================
 // 人员组别 → 项目看板人员字段映射
-// 机械组 → owner；电控/硬件 → dkyjcontributers；
+// 机械组 → owner；电控 → dkyjcontributers；硬件 → hwcontributers；
 // 视觉组 → sjcontributers；宣运组 → xycontributers；管理层 → owner
+// （2026-12-17 硬件/电控拆群：硬件组独立出 dkyj，字段与群一一对应；
+//  历史部门名兼容走 normalizeGroupName——「硬件梯队」「电控梯队」等含
+//  关键字的部门名等效命中）
 // ============================================================
 const GROUP_TO_PERSON_FIELD = {
   '机械组': 'owner',
   '电控组': 'dkyjcontributers',
-  '硬件组': 'dkyjcontributers',
+  '硬件组': 'hwcontributers',
   '视觉组': 'sjcontributers',
   '宣运组': 'xycontributers',
   '管理层': 'owner',
 };
+
+// 部门名归一化：通讯录部门名五花八门（「硬件梯队」「硬件组」…），
+// 按关键字映射到标准组别名，再走 GROUP_TO_PERSON_FIELD。
+// 命中优先级=数组顺序（更具体的在前）；未命中返回原值。
+const GROUP_NAME_KEYWORDS = [
+  ['硬件', '硬件组'],
+  ['电控', '电控组'],
+  ['机械', '机械组'],
+  ['视觉', '视觉组'],
+  ['宣运', '宣运组'],
+  ['管理层', '管理层'],
+];
+
+function normalizeGroupName(name) {
+  const s = String(name || '').trim();
+  if (!s) return s;
+  for (const [kw, std] of GROUP_NAME_KEYWORDS) {
+    if (s.includes(kw)) return std;
+  }
+  return s;
+}
 
 // 通讯录部门查询缓存
 const userDeptCache = new Map();
@@ -66,7 +90,7 @@ async function getUserGroupsFromContact(openId) {
 async function resolvePersonGroups(routeGroups, person) {
   const groups = [];
 
-  // 1. USER_GROUPS 手动映射
+  // 1. USER_GROUPS 手动映射（双重兜底第一环：手动钉人优先级最高）
   if (person) {
     for (const key of [person.id, person.name]) {
       if (key && config.assign.userGroups.has(key)) {
@@ -76,28 +100,28 @@ async function resolvePersonGroups(routeGroups, person) {
     }
   }
 
-  // 2. 飞书通讯录部门
+  // 2. 飞书通讯录部门（双重兜底第二环：最终分发以部门为准；归一化「硬件梯队」→「硬件组」）
   if (groups.length === 0 && person?.id) {
     const contactGroups = await getUserGroupsFromContact(person.id);
-    groups.push(...contactGroups);
+    groups.push(...contactGroups.map(normalizeGroupName));
   }
 
-  // 3. 兜底：工单「面向组别」
+  // 3. 兜底：工单「面向组别」（归一化同款处理）
   if (groups.length === 0 && routeGroups) {
-    if (Array.isArray(routeGroups)) groups.push(...routeGroups.map(String));
-    else groups.push(String(routeGroups));
+    const raw = Array.isArray(routeGroups) ? routeGroups.map(String) : [String(routeGroups)];
+    groups.push(...raw.map(normalizeGroupName));
   }
 
   return groups;
 }
 
 /**
- * 按组别构造看板人员字段（机械→owner，电控/硬件→dkyjcontributers，
+ * 按组别构造看板人员字段（机械→owner，电控→dkyjcontributers，硬件→hwcontributers，
  * 视觉→sjcontributers，宣运→xycontributers；未识别组别默认归 owner）
  *
  * 只返回命中的字段（不含空数组）——飞书 update 只提交携带的字段，
  * 空数组会把其它组别的已有人员清空，接单/搬运共用时必须避免互踩。
- * @param {string[]} groups 人员所属组别
+ * @param {string[]} groups 人员所属组别（应已经 normalizeGroupName 归一化）
  * @param {string} personId 人员 open_id
  * @returns {object} 人员字段对象（仅命中字段）
  */
@@ -108,7 +132,8 @@ function buildPersonFieldsByGroups(groups, personId) {
 
   const assignedFields = new Set();
   for (const group of groups || []) {
-    const fieldName = GROUP_TO_PERSON_FIELD[group];
+    // 归一化兜底：调用方直接传原始部门名（如「硬件梯队」）也能命中
+    const fieldName = GROUP_TO_PERSON_FIELD[group] || GROUP_TO_PERSON_FIELD[normalizeGroupName(group)];
     if (fieldName && !assignedFields.has(fieldName)) {
       personFields[fieldName] = [{ id: personId }];
       assignedFields.add(fieldName);
@@ -156,6 +181,8 @@ function mergePersonFields(existingFields, newPersonFields) {
 
 module.exports = {
   GROUP_TO_PERSON_FIELD,
+  GROUP_NAME_KEYWORDS,
+  normalizeGroupName,
   getUserGroupsFromContact,
   resolvePersonGroups,
   buildPersonFieldsByGroups,
