@@ -3,6 +3,9 @@ const { requestAPI } = require('../feishu/client');
 
 // ============================================================
 // 人员组别 → 项目看板人员字段映射
+// （2026-12-18 迭代批注：本仓「未识别组别→owner」是写入口径——写不进组列的人挂总负责列
+// 便于人工看板挑错；pm-robot groupMembershipService 的「未识别→电控组」是播报口径——
+// 保证解析不出的人项目仍在老 dkyj 群可见不回退。两仓兜底语义有意不同，勿互相「统一」。）
 // 机械组 → owner；电控 → dkyjcontributers；硬件 → hwcontributers；
 // 视觉组 → sjcontributers；宣运组 → xycontributers；管理层 → owner
 // （2026-12-17 硬件/电控拆群：硬件组独立出 dkyj，字段与群一一对应；
